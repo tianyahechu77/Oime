@@ -110,6 +110,8 @@ object KeyboardPages {
     const val T9_MID_W = 1.1467f
     const val T9_HALF_W = 0.5733f
     const val T9_SPACE_W = 2.2933f
+    /** 2026-12-24：平板九宫格 8 列等宽列宽（8 × 1.25 = 10）。 */
+    const val T9_TAB_W = 1.25f
 
     private fun row(vararg keys: Key) = KeyboardRow(keys.toList())
 
@@ -373,6 +375,92 @@ object KeyboardPages {
             ),
         ),
         rev = 2, // 轮19.158：键宽对齐数字页（0.78/1.1467/0.78）且编辑器可调 ✓
+    )
+
+    /**
+     * 2026-12-24：**平板九宫格（左右分区）** —— 对齐参考图（百度/搜狗平板分体布局）：
+     * · 最左窄符号列：`¹ / 。 / ？ / ⌫`（小字、窄键）
+     * · 左 4×4 数字区：1 2 3 + ／ 4 5 6 − ／ 7 8 9 × ／ 符 0 . /（直接上屏，不吃拼音）
+     * · 中间大空隙（分体式双手握持，视觉分区）
+     * · 右 3×3 字母九宫格：@ ABC DEF ／ GHI JKL MNO ／ PQRS TUV WXYZ（走九宫格拼音）
+     * · 右底行：空格 / 中英 / 搜索(⏎)
+     * 横竖屏同一套；键间插入 0.10 spacer + 行距 +6dp，呈现参考图的「稀疏按键」。
+     */
+    val tablet9: KeyboardLayout = KeyboardLayout(
+        name = "tablet9",
+        rows = listOf(
+            row(
+                Key("¹", code = "¹", width = 0.70f, type = KeyType.FUNCTION),
+                spacerKey(0.07f),
+                Key("1", code = "1", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key("2", code = "2", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key("3", code = "3", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key("＋", code = "+", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.53f),
+                Key("@", code = "@", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "1"),
+                spacerKey(0.07f),
+                Key("ABC", code = "2", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "2", longPressBuiltin = false),
+                spacerKey(0.07f),
+                Key("DEF", code = "3", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "3", longPressBuiltin = false),
+            ),
+            row(
+                Key("。", code = "。", width = 0.70f, type = KeyType.FUNCTION),
+                spacerKey(0.07f),
+                Key("4", code = "4", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key("5", code = "5", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key("6", code = "6", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key("−", code = "−", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.53f),
+                Key("GHI", code = "4", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "4", longPressBuiltin = false),
+                spacerKey(0.07f),
+                Key("JKL", code = "5", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "5", longPressBuiltin = false),
+                spacerKey(0.07f),
+                Key("MNO", code = "6", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "6", longPressBuiltin = false),
+            ),
+            row(
+                Key("？", code = "？", width = 0.70f, type = KeyType.FUNCTION),
+                spacerKey(0.07f),
+                Key("7", code = "7", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key("8", code = "8", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key("9", code = "9", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key("×", code = "×", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.53f),
+                Key("PQRS", code = "7", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "7", longPressBuiltin = false),
+                spacerKey(0.07f),
+                Key("TUV", code = "8", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "8", longPressBuiltin = false),
+                spacerKey(0.07f),
+                Key("WXYZ", code = "9", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "9", longPressBuiltin = false),
+            ),
+            row(
+                Key("⌫", code = "backspace", width = 0.70f, type = KeyType.DELETE, icon = "backspace"),
+                spacerKey(0.07f),
+                Key("符", code = "symgrid", width = 1.09f, type = KeyType.FUNCTION, icon = "symbols"),
+                spacerKey(0.07f),
+                Key("0", code = "0", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key(".", code = ".", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key("/", code = "/", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.53f),
+                Key("", code = "space", width = 1.74f, type = KeyType.SPACE, icon = "space",
+                    swipeUp = KeyActions.SPACE_LONG, longPressBuiltin = false),
+                spacerKey(0.07f),
+                Key("中英", code = "toggle_ascii", width = 0.90f, type = KeyType.FUNCTION, longPressBuiltin = false),
+                spacerKey(0.07f),
+                Key("⏎", code = "enter", width = 1.35f, type = KeyType.ENTER, icon = "enter",
+                    longClick = KeyActions.ENTER_LONG),
+            ),
+        ),
+        rev = 1,
     )
 
     /**

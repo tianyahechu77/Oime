@@ -60,6 +60,8 @@ data class Key(
      * 功能键（换挡/退格/回车/空格/返回等）用；文字标签仍保留（无图标时回落、无障碍描述用）。
      */
     val icon: String? = null,
+    /** 2026-12-24：功能键也按主字号/主键底色显示（平板九宫格数字与运算符键用）。 */
+    val bigText: Boolean = false,
 )
 
 enum class KeyType {

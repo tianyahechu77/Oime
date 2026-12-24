@@ -160,6 +160,12 @@ object KeyboardManager {
 
     fun keyHeightDp(): Int = prefs.getInt(PREF_KEY_HEIGHT_DP, DEFAULT_KEY_HEIGHT_DP)
 
+    /** 2026-12-24：26 键键高 = 基准 + 10dp（上限 64）——用户要求「切 26 键时面积做大些」。 */
+    fun qwertyKeyHeightDp(): Int = (keyHeightDp() + 10).coerceAtMost(64)
+
+    /** 26 键横屏键高（横屏基准再放大 8dp，上限 52）。 */
+    fun landscapeQwertyKeyHeightDp(): Int = (landscapeKeyHeightDp() + 8).coerceAtMost(52)
+
     fun setKeyHeightDp(dp: Int) {
         synchronized(lock) { prefs.edit().putInt(PREF_KEY_HEIGHT_DP, dp.coerceIn(36, 64)).apply() }
     }
@@ -842,7 +848,8 @@ object KeyboardManager {
         "settings" to "设置",
         "voice" to "语音",
         "handwriting" to "手写",   // 轮19.116：点击打开手写板 ✓
-        // 2026-12-24：按用户要求去掉 AI 项（翻译/润色/续写/对话 不再提供）
+        // 2026-12-24：只恢复「翻译」一个 AI 项（润色/续写/对话 仍关闭 ✓ 用户要求）
+        "ai" to "翻译",
         "hide" to "收起",
         "ascii" to "中英",
         "undo" to "撤回",
@@ -878,6 +885,7 @@ object KeyboardManager {
     private fun builtinByName(name: String): KeyboardLayout? = when (name) {
         KeyboardPages.qwerty.name -> KeyboardPages.qwerty
         KeyboardPages.t9.name -> KeyboardPages.t9
+        KeyboardPages.tablet9.name -> KeyboardPages.tablet9
         KeyboardPages.key14.name -> KeyboardPages.key14
         KeyboardPages.symbols.name -> KeyboardPages.symbols
         KeyboardPages.numpad.name -> KeyboardPages.numpad
@@ -889,6 +897,7 @@ object KeyboardManager {
     fun builtinLayoutNames(): List<String> = listOf(
         KeyboardPages.qwerty.name,
         KeyboardPages.t9.name,
+        KeyboardPages.tablet9.name,
         KeyboardPages.key14.name,
         KeyboardPages.symbols.name,
         KeyboardPages.numpad.name,
@@ -898,6 +907,7 @@ object KeyboardManager {
     fun builtinDisplayName(name: String): String = when (name) {
         KeyboardPages.qwerty.name -> "26键"
         KeyboardPages.t9.name -> "九宫格"
+        KeyboardPages.tablet9.name -> "平板九宫格"
         KeyboardPages.key14.name -> "十四键"
         KeyboardPages.symbols.name -> "符号页"
         KeyboardPages.numpad.name -> "数字页"
@@ -908,6 +918,7 @@ object KeyboardManager {
     fun mainBuiltinNames(): List<String> = listOf(
         KeyboardPages.qwerty.name,
         KeyboardPages.t9.name,
+        KeyboardPages.tablet9.name,
         KeyboardPages.key14.name,
     )
 

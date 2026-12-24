@@ -187,6 +187,12 @@ sealed interface KeyAction {
     data object OpenSettings : KeyAction
     /** 打开键盘布局编辑器（反馈轮16：O 菜单直达入口）。 */
     data object OpenKeyboardEditor : KeyAction
+
+    /** 2026-12-24：打开「HTTP 文件传输」页（○ 菜单）。 */
+    data object OpenFileTransfer : KeyAction
+
+    /** 2026-12-24：打开「打赏」页（○ 菜单）。 */
+    data object OpenDonate : KeyAction
     /** 重新部署方案（方案设置页 / ○ 菜单）。 */
     data object Deploy : KeyAction
     /** ○ 菜单亮暗切换（反馈轮12）：翻转 KeyboardTheme 深浅模式并立即换色。 */
@@ -457,8 +463,13 @@ fun AzimeKeyboardScreen(
     // 轮19.13：横屏用分体布局 + 更矮的键高（竖屏逻辑完全不变）
     val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
         android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    val keyH = (if (isLandscape) KeyboardManager.landscapeKeyHeightDp()
-    else KeyboardManager.keyHeightDp()).dp
+    // 2026-12-24：主键盘 = 26 键时键高放大（基准 +10dp，上限 64）；九宫格 / 平板九宫格用基准键高
+    val mainIsQwerty = KeyboardManager.activeMainName() == "qwerty"
+    val keyH = (if (isLandscape) {
+        if (mainIsQwerty) KeyboardManager.landscapeQwertyKeyHeightDp() else KeyboardManager.landscapeKeyHeightDp()
+    } else {
+        if (mainIsQwerty) KeyboardManager.qwertyKeyHeightDp() else KeyboardManager.keyHeightDp()
+    }).dp
     val barH = KeyboardManager.barHeightDp().dp
     // 反馈轮9：按键圆角/行距/列距可调（默认 8dp / 4dp / 4dp）
     // 轮19.35：几何默认沿用用户设置；仅当「几何跟随风格」开启时用风格建议圆角
@@ -473,7 +484,9 @@ fun AzimeKeyboardScreen(
     // 主键盘区标准总高（4 行 + 3 道行距 + 2dp 底留白，顶留白为 0）；emoji/候选/菜单面板统一与此等高。
     // 轮19.6：原为 keyH*4 + rowGap*5（对应旧的上下各 rowGap 留白），底部留白改 2dp 后
     // 面板比键盘高了 rowGap-2dp → emoji/符号页与主键盘不等高。
-    val stdH = keyH * 4 + rowGap * 3 + 2.dp
+    // 2026-12-24：平板九宫格键距加大（用户要求「按键稀疏一点」）→ 行距 +6dp，面板总高同步
+    val tabGapExtra = if (KeyboardManager.activeMainName() == "tablet9" && !state.asciiMode) 6.dp else 0.dp
+    val stdH = keyH * 4 + (rowGap + tabGapExtra) * 3 + 2.dp
     val areaH = if (KeyboardManager.barEnabled()) stdH + rowGap + barH else stdH
 
     // 轮19.19：单手模式（缩到一侧 78%）/ 悬浮模式（86% + 可拖动整体移动）
@@ -853,7 +866,7 @@ fun AzimeKeyboardScreen(
                             top = 0.dp,
                             bottom = 2.dp,
                         ),
-                    verticalArrangement = Arrangement.spacedBy(rowGap),
+                    verticalArrangement = Arrangement.spacedBy(rowGap + tabGapExtra),
                 ) {
                     for (row in layout.rows) {
                         // 行高 = 标准键高 × 行内最大 height 系数（编辑器可调）
@@ -1497,18 +1510,7 @@ private fun ToolbarRow(
                     .padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // 左侧工具（剩余空间内居中）
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    leftItems.forEach { id -> toolbarToolItem(id, state, onAction, c) { showSchemaMenu = true } }
-                    // 轮19.196：AI 键改为**可选**（定制工具栏里勾选 "ai" 才显示 ✓ 默认靠长按符号键 ✓）
-                    if (aiIdx >= 0 && aiOnLeft) AiToolbarKey(c, onAction)
-                }
-
-                // ── ○ 菜单键（居中，圆环造型）：点击开菜单 / 长按语音 /
+                // ── ○ 菜单键（2026-12-24：移到最左）：点击开菜单 / 长按语音 /
                 //    横向拖动移光标（呼啦圈）/ 下滑收起键盘 / **上滑呼出应用弧**（轮19.6） ──
                 var oPressing by remember { mutableStateOf(false) }
                 var oLongFired by remember { mutableStateOf(false) }
@@ -1893,15 +1895,44 @@ private fun ToolbarRow(
                     }
                 }
 
-                // 右侧工具（剩余空间内居中；收起键盘改为 ○ 键下滑手势）
+                // 左侧工具（剩余空间内居中；2026-12-24 起 ○ 已移到最左）
                 Row(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).toolbarSwipeCursor { onAction(KeyAction.Joystick(it)) },
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    leftItems.forEach { id -> toolbarToolItem(id, state, onAction, c) { showSchemaMenu = true } }
+                    // 轮19.196：AI 键改为**可选**（定制工具栏里勾选 "ai" 才显示 ✓ 默认靠长按符号键 ✓）
+                    if (aiIdx >= 0 && aiOnLeft) AiToolbarKey(c, onAction)
+                }
+
+                // 右侧工具（剩余空间内居中；右侧紧跟「收起键盘」）
+                Row(
+                    modifier = Modifier.weight(1f).toolbarSwipeCursor { onAction(KeyAction.Joystick(it)) },
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     rightItems.forEach { id -> toolbarToolItem(id, state, onAction, c) { showSchemaMenu = true } }
                     // 轮19.209：AI 键放右侧（定制时勾在后半区）✓
                     if (aiIdx >= 0 && !aiOnLeft) AiToolbarKey(c, onAction)
+                }
+                // 2026-12-24：收起键盘 —— 固定在工具栏最右上角（用户要求）
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clickable {
+                            com.azime.input.core.haptic.HapticsManager.press()
+                            onAction(KeyAction.HideKeyboard)
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        com.azime.input.ui.icons.OimeIcons.byName("hide")
+                            ?: com.azime.input.ui.icons.OimeIcons.back,
+                        contentDescription = "收起键盘",
+                        tint = c.text,
+                        modifier = Modifier.size(22.dp),
+                    )
                 }
             }
         }
@@ -2010,6 +2041,29 @@ private fun VoiceWavePanel(
     }
 }
 
+/**
+ * 2026-12-24：工具栏左右滑动 = 移动光标（与 ○ 圆环拉力同阈值 18dp/步）。
+ * 只消费横向移动事件；轻点仍交给子项 clickable（不会误触）。
+ */
+private fun Modifier.toolbarSwipeCursor(onStep: (Int) -> Unit): Modifier = this.pointerInput(Unit) {
+    val step = 18.dp.toPx()
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        var anchorX = down.position.x
+        while (true) {
+            val ev = awaitPointerEvent()
+            val ch = ev.changes.firstOrNull() ?: break
+            if (!ch.pressed) break
+            val dx = ch.position.x - anchorX
+            if (abs(dx) > step) {
+                onStep((dx / step).roundToInt())
+                anchorX = ch.position.x
+                ch.consume()
+            }
+        }
+    }
+}
+
 /** 工具栏单个工具项（剪贴板/方案/数字/emoji/符号/设置；反馈轮12：细线自绘图标）。 */
 @Composable
 private fun RowScope.toolbarToolItem(id: String, state: KeyboardUiState, onAction: (KeyAction) -> Unit, c: KeyboardColors, onSchema: () -> Unit) {
@@ -2023,8 +2077,9 @@ private fun RowScope.toolbarToolItem(id: String, state: KeyboardUiState, onActio
                     // 轮19.11：方案按钮改为「剪贴板同款悬浮栏 + 横向方案」的面板
                     "schema" -> onAction(KeyAction.ToggleSchemaPanel)
                     "numpad" -> onAction(KeyAction.SwitchPage(if (state.page == "numpad") "main" else "numpad"))
-                    "emoji" -> onAction(KeyAction.SwitchPage("emoji"))
-                    "symbols" -> onAction(KeyAction.SwitchPage("symgrid"))
+                    // 2026-12-24：点一下打开、再点一下关闭（用户要求）
+                    "emoji" -> onAction(KeyAction.SwitchPage(if (state.page == "emoji") "main" else "emoji"))
+                    "symbols" -> onAction(KeyAction.SwitchPage(if (state.page == "symgrid") "main" else "symgrid"))
                     "settings" -> onAction(KeyAction.OpenSettings)
                     "voice" -> onAction(KeyAction.ToggleVoiceInput)
                     "handwriting" -> onAction(KeyAction.OpenHandwriting)   // 轮19.116
@@ -2487,6 +2542,7 @@ private fun MenuPanel(
                 val choices = listOf(
                     "qwerty" to "26键",
                     "t9" to "九宫格",
+                    "tablet9" to "平板九宫格",
                     "key14" to "十四键",
                 )
                 var sel by remember { mutableStateOf(KeyboardManager.activeMainName()) }
@@ -2565,6 +2621,9 @@ private fun MenuPanel(
                             ) { onAction(KeyAction.ToggleThemeMode) },
                             // 轮19.34：切换输入法（唤起系统选择器）
                             Triple(oi.keyboard, "切换输入法") { close(); onAction(KeyAction.SwitchIme) },
+                            // 2026-12-24：HTTP 文件传输 + 打赏（用户要求）
+                            Triple(oi.transfer, "文件传输") { close(); onAction(KeyAction.OpenFileTransfer) },
+                            Triple(oi.donate, "打赏") { close(); onAction(KeyAction.OpenDonate) },
                             // 轮19.64：**设置**直达（用户要求 ○ 菜单内一点就到设置页）
                             Triple(oi.settings, "设置") { close(); onAction(KeyAction.OpenSettings) },
                         )
@@ -3340,7 +3399,7 @@ private fun RowScope.KeyboardKey(key: Key, state: KeyboardUiState, onAction: (Ke
             // 无对应候选时退回原动作（空格仍上屏空格，句号/123 走原逻辑）
             if (candText.isNotEmpty()) {
                 // 保持原键背景/文字色，仅替换键面文本（反馈轮8：候选键不变色）
-                val mapBg = if (key.type == KeyType.FUNCTION) c.funcKeyBg else c.keyBg
+                val mapBg = if (key.type == KeyType.FUNCTION && !key.bigText) c.funcKeyBg else c.keyBg
                 Box(
                     modifier = Modifier
                         .weight(key.width)
@@ -3767,7 +3826,7 @@ private fun RowScope.KeyboardKey(key: Key, state: KeyboardUiState, onAction: (Ke
                 text = if (swipePreviewAbove) labelText else (swipePreview ?: labelText),
                 // 反馈轮9：键面字号可调（键盘/工具栏分开设置）
                 // 轮19.53：**撤回** 19.52 的"带提示时主字缩小 15%"——用户要求不要动文本大小，只调提示位置
-                fontSize = if (key.type == KeyType.CHARACTER) KeyboardManager.fontSizeKey().sp
+                fontSize = if (key.type == KeyType.CHARACTER || key.bigText) KeyboardManager.fontSizeKey().sp
                 else (KeyboardManager.fontSizeKey() * 0.7f).sp,
                 // 轮19.35：字重与字体跟随风格（One UI 半粗 / Nothing OS 等宽）
                 fontWeight = if (c.keyBold) FontWeight.SemiBold else FontWeight.Medium,

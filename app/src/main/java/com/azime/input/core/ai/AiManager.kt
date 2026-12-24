@@ -30,7 +30,8 @@ object AiManager {
 
     /** 各功能默认开关（2026-12-24 按用户要求：AI（翻译/润色/续写/对话）全部默认关闭 → 菜单不再出现）。 */
     private val DEFAULTS = mapOf(
-        F_TRANSLATE to false, F_REWRITE to false,
+        // 2026-12-24：用户要求「把翻译做出来」⇒ 翻译默认开启；其余 AI（润色/续写/对话/指令）仍关
+        F_TRANSLATE to true, F_REWRITE to false,
         F_CONTINUE to false, F_CHAT to false, F_COMMAND to false,
     )
 
@@ -43,6 +44,8 @@ object AiManager {
         "openai" to "gpt-4o-mini",
         "kimi" to "moonshot-v1-8k",
         "deepseek" to "deepseek-chat",
+        // 2026-12-24：小米 MiMo 对话模型（翻译用；实测 mimo-v2.6-flash 可用）
+        "xiaomimimo" to "mimo-v2.6-flash",
     )
 
     private fun prefs(c: Context): SharedPreferences = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

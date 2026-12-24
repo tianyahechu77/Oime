@@ -56,6 +56,18 @@
             android:label="@string/settings"
             android:theme="@style/Theme.AZime" />
         
+        <!-- 2026-12-24：HTTP 文件传输页 / 打赏页（○ 菜单进入） -->
+        <activity
+            android:name=".ui.transfer.FileTransferActivity"
+            android:exported="false"
+            android:label="文件传输"
+            android:theme="@style/Theme.AZime" />
+        <activity
+            android:name=".ui.donate.DonateActivity"
+            android:exported="false"
+            android:label="打赏"
+            android:theme="@style/Theme.AZime" />
+
         <!-- Keyboard Layout Editor Activity -->
         <activity
             android:name=".ui.editor.KeyboardEditorActivity"

@@ -1068,6 +1068,17 @@ class AZimeService : InputMethodService() {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(intent)
                 }
+                // 2026-12-24：○ 菜单 → 文件传输（HTTP 小服务）/ 打赏页
+                KeyAction.OpenFileTransfer -> {
+                    val intent = Intent(this@AZimeService, com.azime.input.ui.transfer.FileTransferActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(intent)
+                }
+                KeyAction.OpenDonate -> {
+                    val intent = Intent(this@AZimeService, com.azime.input.ui.donate.DonateActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(intent)
+                }
                 KeyAction.OpenKeyboardEditor -> {
                     // 反馈轮16：O 菜单「键盘编辑」直达布局编辑器
                     val intent = Intent(this@AZimeService, KeyboardEditorActivity::class.java)

@@ -186,6 +186,30 @@ object OimeIcons {
         )
     }
 
+    // ── 2026-12-24：文件传输（上下箭头）/ 打赏（爱心）/ 收起键盘（下箭头+底线）──
+    val transfer by lazy {
+        Icon(
+            "oime_transfer",
+            P("M8.4 5v13.2"), P("M8.4 5 5.3 8.1"), P("M8.4 5l3.1 3.1"),
+            P("M15.6 19V5.8"), P("M15.6 19l3.1-3.1"), P("M15.6 19l-3.1-3.1"),
+        )
+    }
+
+    val donate by lazy {
+        Icon(
+            "oime_donate",
+            P("M12 19.2s-6.5-4.1-6.5-8.7a3.6 3.6 0 0 1 6.5-2.2 3.6 3.6 0 0 1 6.5 2.2c0 4.6-6.5 8.7-6.5 8.7z"),
+        )
+    }
+
+    val collapse by lazy {
+        Icon(
+            "oime_collapse",
+            P("M6.6 10.2 12 15.4l5.4-5.2"),
+            P("M6.6 19.2h10.8", w = 1.4f),
+        )
+    }
+
     // ── 刷新 / 部署 ──────────────────────────────────────────
     val refresh by lazy {
         Icon(
@@ -453,7 +477,9 @@ object OimeIcons {
         "lua" -> code
         "theme" -> palette
         "deploy" -> refresh
-        "hide" -> back
+        "hide", "collapse" -> collapse
+        "transfer", "filetransfer" -> transfer
+        "donate", "reward" -> donate
         else -> null
     }
 }
