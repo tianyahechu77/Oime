@@ -10,6 +10,7 @@ patch:
   # 内置仅保留拼音；导入的方案由 app 追加到 shared 目录并在部署时被发现
   schema_list:
     - schema: pinyin_simp
+    - schema: t9_pinyin
 
   # Menu
   menu:

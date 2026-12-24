@@ -179,6 +179,8 @@ class AZimeService : InputMethodService() {
         scope.launch {
             val ok = RimeManager.ensureReady(applicationContext)
             val sessionOk = ok && RimeManager.ensureSession()
+            // 会话建好后按当前主键盘对齐方案：九宫格 → t9_pinyin，其余 → pinyin_simp
+            if (sessionOk) RimeManager.ensureSchemaForLayout(KeyboardManager.activeMainName())
             schemasDirty = true
             uiState.update {
                 it.copy(
@@ -837,7 +839,11 @@ class AZimeService : InputMethodService() {
                     // 中文模式下的单字符先送 Rime（识别反查引导符，如 ` 笔画反查），
                     // 引擎未消费再直出（对齐 xime.az ImeKeyRouter 的符号键盘处理）
                     val text = action.text
-                    if (!uiState.value.asciiMode && text.length == 1 && text[0].code < 0x80) {
+                    // 数字直出：数字区/符号页的数字不送 Rime。T9 方案的 alphabet 含数字 2–9，
+                    // 送进去会被当成九宫格编码 → 数字区打不出数字（原先直出是安全的）。
+                    if (!uiState.value.asciiMode && text.length == 1 && text[0].code < 0x80 &&
+                        !text[0].isDigit()
+                    ) {
                         val result = RimeManager.processKey(text[0].code)
                         if (result.processed) {
                             applyResult(result)
@@ -1500,6 +1506,8 @@ class AZimeService : InputMethodService() {
             uiState.update { it.copy(shiftOn = false) }
             return
         }
+        // 布局与方案对齐（九宫格 → t9_pinyin，26 键 → pinyin_simp）：幂等，通常只是一次字符串比较
+        RimeManager.ensureSchemaForLayout(KeyboardManager.activeMainName())
         val result = RimeManager.processKey(c.lowercaseChar().code)
         if (result.processed) {
             applyResult(result)

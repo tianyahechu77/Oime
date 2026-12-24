@@ -173,6 +173,31 @@ object RimeManager {
 
     fun currentSchema(): String = if (!engineOk) "" else RimeEngine.getInstance().getCurrentSchema()
 
+    /** 26 键主键盘用的普通拼音方案。 */
+    const val SCHEMA_PINYIN = "pinyin_simp"
+
+    /** 九宫格（T9）方案：数字键 2–9 作为拼音编码。 */
+    const val SCHEMA_T9 = "t9_pinyin"
+
+    /** 按主键盘布局名选择方案：九宫格走 T9，其余走 26 键拼音。 */
+    fun schemaForLayout(layout: String): String = when (layout) {
+        "t9", "tablet9" -> SCHEMA_T9
+        else -> SCHEMA_PINYIN
+    }
+
+    /**
+     * 让当前方案与主键盘布局对齐（布局切换后调用，幂等）。
+     * 九宫格字母键发的是数字 2–9：只有切到 t9_pinyin（alphabet 含数字）才会进入组词，
+     * 否则数字被直出（原先的现象：九宫格字母键只出 2–9）。
+     */
+    fun ensureSchemaForLayout(layout: String): Boolean {
+        if (!isReady()) return false
+        val want = schemaForLayout(layout)
+        val cur = currentSchema()
+        if (cur == want || cur.isBlank()) return false
+        return runCatching { switchSchema(want) }.getOrDefault(false)
+    }
+
     fun availableSchemas(): List<String> =
         if (!engineOk) emptyList() else RimeEngine.getInstance().getAvailableSchemas().toList()
 

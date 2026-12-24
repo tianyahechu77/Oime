@@ -1,7 +1,7 @@
-# Oime 平板九宫格改造说明（2026-12-24）
+# Oime 平板九宫格改造说明（2026-12-24；2026-12-25 补 T9）
 
 基于 AZNixl/Oime 的本地定制版，面向小米平板 1（mocha / Android 11 / 1152×1536）与横屏双手输入。
-版本：`versionCode 217` / `versionName 1.0.9-tablet3`（debug 签名，产出 `armeabi-v7a` 与 `arm64-v8a` 两个 APK）。
+版本：`versionCode 218` / `versionName 1.0.9-tablet4`（debug 签名，产出 `armeabi-v7a` 与 `arm64-v8a` 两个 APK）。
 
 ## 本分支改动
 
@@ -39,9 +39,25 @@
 - 图标新增 `transfer` / `donate` / `collapse`
 - `Key.bigText` 字段：允许功能键使用主字号与主键底色（平板数字键用）
 
+### 7. T9 九宫格拼音（1.0.9-tablet4，2026-12-25）
+- 新增 Rime 方案 **`t9_pinyin`**（「九宫格拼音」）：`app/src/main/assets/rime/t9_pinyin.schema.yaml` + `t9_pinyin.dict.yaml`
+  - 词表由 `tools/gen_t9_dict.py` 从 `pinyin_simp.dict.yaml` 生成（100,678 条，约 2.1MB）
+  - 映射：abc=2 / def=3 / ghi=4 / jkl=5 / mno=6 / pqrs=7 / tuv=8 / wxyz=9（v、ü 归 8）；多音节码之间用空格，交给 Rime speller 切分
+  - `speller.alphabet: 23456789`；`key_binder` 不 import default（否则数字键被绑成选词）；**不绑定数字选词**，选词走空格 / 候选点击
+- `default.custom.yaml` 的 `schema_list` 加入 `t9_pinyin`
+- `RimeManager.ensureSchemaForLayout(layout)`：`tablet9`/`t9` → `t9_pinyin`，其余 → `pinyin_simp`（幂等）；`AZimeService` 在「会话建好后」与「每次 handleChar 前」调用
+- `AZimeService` 的 DirectCommit（直出）分支：ASCII 数字**不再送 Rime**（数字区/符号页数字直出；T9 方案 alphabet 含数字，送进去会被吞成编码）
+- 实测（小米平板 1，1152×1536）：
+  - tablet9 按 `6-4-4-2-6` → 候选「1 你好 2 你敢 3 米高 4 密告 5 蜜柑」→ 空格上屏「你好」✅（底部显示「九宫格拼音」）
+  - 数字区点 `5` → 直出 `5` ✅
+  - 主键盘切回 26 键后 `n-i-h-a-o` → 候选「你好…」→ 空格上屏 ✅（底部显示「简体拼音」，自动切回 `pinyin_simp`）
+  - 切回 tablet9 再按 `64426` → 依然出「你好」✅
+- 备注：`packs: user_t9` 没有 `user_t9.dict.yaml` 时 Rime 日志会有一条 user dict 不存在的警告（`pinyin_simp` 的 `user_simp` 本来也有，不影响）
+
 ## 已知限制
-- 九宫格字母键目前直接输出数字（2–9），因为设备仅部署了 26 键拼音 `pinyin_simp` 方案；要真正用 T9 打中文，需另装 T9 拼音 Rime 方案（如 rime-ice-t9-phone，依赖 librime-lua 与大词库）或实现 T9 映射引擎。26 键拼音中文输入正常。
+- ~~九宫格字母键目前直接输出数字（2–9）~~ → **已解决（1.0.9-tablet4）：T9 九宫格拼音上线**。
 - 翻译模式进入时若输入框已有文本，会把已有文本带入 AI 编辑条，上屏译文时可能重复原文本。
+- 布局切换后 Rime 会做一次 `switchSchema`（约百毫秒级，底部方案名会变），首键可能稍慢；不影响输入。
 
 ## 构建与装机
 ```
