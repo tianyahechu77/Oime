@@ -328,6 +328,13 @@ object SpeechEngineManager {
                     withMain { callbacks.onResult("") }
                     return@launch
                 }
+                // 录音电平日志（排查弱麦/空识别用，小成本常驻）
+                runCatching {
+                    var mx = 0; var sq = 0.0
+                    for (s in pcm) { val v = kotlin.math.abs(s.toInt()); if (v > mx) mx = v; sq += v.toDouble() * v }
+                    val rms = kotlin.math.sqrt(sq / pcm.size).toInt()
+                    com.azime.input.core.diag.Diag.warn("Speech", "pcm n=${pcm.size} max=$mx rms=$rms")
+                }
                 // 实时会话已"边说边出" ⇒ 结束只做**定稿** ✓；失败再回退一次性上传 ✓
                 val fin = liveFinish
                 if (fin != null) {
@@ -521,11 +528,13 @@ object SpeechEngineManager {
                 if (payload.isEmpty() || payload == "[DONE]") return@forEach
                 val o = runCatching { JSONObject(payload) }.getOrNull() ?: return@forEach
                 val ch = o.optJSONArray("choices")?.optJSONObject(0) ?: return@forEach
-                ch.optJSONObject("delta")?.optString("content", "")
-                    ?.takeIf { it.isNotBlank() }?.let { sb.append(it) }
+                val delta = ch.optJSONObject("delta")
+                val c1 = if (delta == null || delta.isNull("content")) "" else delta.optString("content", "")
+                if (c1.isNotBlank()) sb.append(c1)
                 if (sb.isEmpty()) {
-                    ch.optJSONObject("message")?.optString("content", "")
-                        ?.takeIf { it.isNotBlank() }?.let { sb.append(it) }
+                    val msg = ch.optJSONObject("message")
+                    val c2 = if (msg == null || msg.isNull("content")) "" else msg.optString("content", "")
+                    if (c2.isNotBlank()) sb.append(c2)
                 }
             }
             if (sb.isNotBlank()) return sb.toString()
@@ -538,7 +547,8 @@ object SpeechEngineManager {
         val o = runCatching { JSONObject(body) }.getOrNull() ?: return ""
         // ① choices[0].message.content（string ✓ 或数组 [{type:text,text:...}] ✓）
         o.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")?.let { msg ->
-            msg.optString("content", "").takeIf { it.isNotBlank() }?.let { return it }
+            // 注意：org.json 的 optString 遇到 JSON null 会返回字符串 "null"（不是 ""）→ 必须 isNull 判一手
+            if (!msg.isNull("content")) msg.optString("content", "").takeIf { it.isNotBlank() }?.let { return it }
             msg.optJSONArray("content")?.let { arr ->
                 val sb = StringBuilder()
                 for (i in 0 until arr.length()) {

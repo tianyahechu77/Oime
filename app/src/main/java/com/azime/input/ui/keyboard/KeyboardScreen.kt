@@ -3423,7 +3423,10 @@ private fun RowScope.KeyboardKey(key: Key, state: KeyboardUiState, onAction: (Ke
     val isPageKey = key.type == KeyType.FUNCTION &&
         (key.code == "symbols" || key.code == "numpad" || key.code == "symgrid")
     // 轮19.43：退格键 + **空格键** 都走长按连发（空格连发 = 像电脑空格键那样连续输入）
-    val autoRepeat = key.type == KeyType.DELETE || key.type == KeyType.SPACE
+    // 2026-12-24：空格键长按 = 语音听写（按住说话，松手上屏）——空格不再连发
+    val autoRepeat = key.type == KeyType.DELETE
+    val isSpaceHoldVoice = key.type == KeyType.SPACE
+    var voiceHoldActive by remember { mutableStateOf(false) }
 
     var pressing by remember { mutableStateOf(false) }
     var longFired by remember { mutableStateOf(false) }
@@ -3462,7 +3465,7 @@ private fun RowScope.KeyboardKey(key: Key, state: KeyboardUiState, onAction: (Ke
     // 气泡多行时上滑换行步长（一行 5 项，上滑一行 = 前缀 +5）
     val longRowStepPx = with(density) { 30.dp.toPx() }
 
-    val hasGestures = longPressSymbols.isNotEmpty() || autoRepeat || hasCustomLong || isPageKey ||
+    val hasGestures = longPressSymbols.isNotEmpty() || autoRepeat || isSpaceHoldVoice || hasCustomLong || isPageKey ||
         key.swipeUp != null || key.swipeDown != null || key.swipeLeft != null || key.swipeRight != null
 
     // 长按定时器（触发时间设置内可调，默认 180ms；触发前移动超 5dp 取消）
@@ -3485,6 +3488,12 @@ private fun RowScope.KeyboardKey(key: Key, state: KeyboardUiState, onAction: (Ke
                     hasCustomLong -> {
                         longFired = true
                         onAction(KeyAction.Resolved(key.longClick!!))
+                    }
+                    // 2026-12-24：空格长按 → 开始语音听写（松手在下面 when 里 stop）
+                    isSpaceHoldVoice -> {
+                        longFired = true
+                        voiceHoldActive = true
+                        onAction(KeyAction.ToggleVoiceInput)
                     }
                     autoRepeat -> {
                         longFired = true
@@ -3606,6 +3615,8 @@ private fun RowScope.KeyboardKey(key: Key, state: KeyboardUiState, onAction: (Ke
                                     com.azime.input.core.haptic.HapticsManager.haptic(com.azime.input.core.haptic.HapticsManager.Type.STEP)
                                 }
                             }
+                        } else if (isSpaceHoldVoice && longFired) {
+                            // 空格长按已进入语音：手指晃动不当作四向滑动
                         } else {
                             val isDelete = key.type == KeyType.DELETE
                             // 退格左滑：小阈值 + 横向占优即进入选择模式（组合中不进）
@@ -3664,6 +3675,11 @@ private fun RowScope.KeyboardKey(key: Key, state: KeyboardUiState, onAction: (Ke
                 swipePreview = null
 
                 when {
+                    // 2026-12-24：松手 → 结束语音听写（结果由 service 在收到响应后上屏）
+                    voiceHoldActive -> {
+                        voiceHoldActive = false
+                        onAction(KeyAction.ToggleVoiceInput)
+                    }
                     selectEngaged -> {
                         // 松手：删除选区（选区为空时 service 端安全跳过）
                         onAction(KeyAction.DeleteSelection)

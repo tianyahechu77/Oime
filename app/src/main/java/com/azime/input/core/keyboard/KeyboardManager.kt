@@ -842,7 +842,7 @@ object KeyboardManager {
         "settings" to "设置",
         "voice" to "语音",
         "handwriting" to "手写",   // 轮19.116：点击打开手写板 ✓
-        "ai" to "AI",              // 轮19.208：候选栏 AI 启动键（弹功能菜单 ✓）
+        // 2026-12-24：按用户要求去掉 AI 项（翻译/润色/续写/对话 不再提供）
         "hide" to "收起",
         "ascii" to "中英",
         "undo" to "撤回",

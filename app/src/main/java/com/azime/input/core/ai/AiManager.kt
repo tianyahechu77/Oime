@@ -28,10 +28,10 @@ object AiManager {
     const val F_CHAT = "ai_chat"             // 对话
     const val F_COMMAND = "ai_command"       // 口头指令（语音指令场景，不在 AI 条菜单）
 
-    /** 各功能默认开关（轮19.208 起默认开 ✓ 开关真实生效：关掉即从菜单消失 ✓）。 */
+    /** 各功能默认开关（2026-12-24 按用户要求：AI（翻译/润色/续写/对话）全部默认关闭 → 菜单不再出现）。 */
     private val DEFAULTS = mapOf(
-        F_TRANSLATE to true, F_REWRITE to true,
-        F_CONTINUE to true, F_CHAT to true, F_COMMAND to false,
+        F_TRANSLATE to false, F_REWRITE to false,
+        F_CONTINUE to false, F_CHAT to false, F_COMMAND to false,
     )
 
     /** 各提供商的**默认对话模型**（ASR 的 model 字段不能拿来对话 ✗ 必须分开 ✓） */

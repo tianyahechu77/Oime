@@ -22,6 +22,9 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.azime.input.core.diag.Diag as DiagLog
@@ -921,17 +924,19 @@ fun SettingsScreen(
             return@Scaffold
         }
         // ── 一级菜单：KSU 布局（大方块状态卡 + 两小方块 + 设置项列表） ──
-        LazyColumn(
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(vertical = 8.dp),
         ) {
             // 反馈轮9：KSU 布局——左侧一个大状态方块 + 右侧两个小方块
             // 反馈轮10：两小方块与大方块等高、图标缩小、「项目」改「部署」
-            item {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Row(
                     modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1054,17 +1059,6 @@ fun SettingsScreen(
                     )
                 }
             }
-            // 轮19.182：**AI** 方块（AI 提供商 / 各功能开关 ✓ 用户要求独立入口 ✓）
-            item {
-                Card(colors = plainCardColors) {
-                    KsuItem(
-                        icon = OimeIcons.tune,
-                        title = "AI",
-                        subtitle = "AI 提供商 · 翻译 · 续写 · 润色 · 对话",
-                        onClick = { subPage = "ai" },
-                    )
-                }
-            }
             item {
                 Card(colors = plainCardColors) {
                     KsuItem(
@@ -1118,13 +1112,22 @@ private fun StatusCard(fillWidth: Boolean = false) {
     // 轮19.194：**改用 InputMethodManager**（Secure 设置读取在部分 ROM 上不可靠 ✗）
     // 同时区分两种状态：① 没启用 ② 启用了但没选成默认 ✓
     val imeState = remember(imeTick) {
-        runCatching {
-            val imm = context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
-                as android.view.inputmethod.InputMethodManager
-            val enabled = imm.enabledInputMethodList.any { it.packageName == context.packageName }
-            val isDefault = imm.currentInputMethodInfo?.packageName == context.packageName
-            Pair(enabled, isDefault)
-        }.getOrDefault(false to false)
+        // 2026-12-24：本 ROM 上 imm.enabledInputMethodList / currentInputMethodInfo 不可靠（常抛异常或 null）
+        // → 逐项 runCatching，并以 Secure.DEFAULT_INPUT_METHOD 为准（系统默认必然已启用）
+        val defIme = runCatching {
+            android.provider.Settings.Secure.getString(
+                context.contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD)
+        }.getOrNull().orEmpty()
+        val bySetting = defIme.startsWith(context.packageName + "/")
+        val imm = context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
+            as? android.view.inputmethod.InputMethodManager
+        val byImmEnabled = runCatching {
+            imm?.enabledInputMethodList?.any { it.packageName == context.packageName } ?: false
+        }.getOrDefault(false)
+        val byImmDefault = runCatching {
+            imm?.currentInputMethodInfo?.packageName == context.packageName
+        }.getOrDefault(false)
+        Pair(bySetting || byImmEnabled, bySetting || byImmDefault)
     }
     val imeEnabled = imeState.first
     val imeIsDefault = imeState.second

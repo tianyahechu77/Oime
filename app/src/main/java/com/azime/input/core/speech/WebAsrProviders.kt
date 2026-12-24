@@ -47,6 +47,10 @@ object WebAsrProviders {
             "glm-asr-2512", SpeechEngineManager.PROTO_TRANSCRIBE),
         Provider("bailian", "阿里云百炼", "https://dashscope.aliyuncs.com/compatible-mode/v1",
             "qwen3-asr-flash", SpeechEngineManager.PROTO_CHAT),
+        // 小米 MiMo：只有 chat/completions + input_audio（实测，/audio/transcriptions 404）✓
+        // stream:true 返回 SSE（delta.content）✓；data URI 与裸 base64 都接受 ✓
+        Provider("xiaomimimo", "小米 MiMo", "https://api.xiaomimimo.com/v1",
+            "mimo-v2.5-asr", SpeechEngineManager.PROTO_CHAT),
         Provider("siliconflow", "硅基流动", "https://api.siliconflow.cn/v1",
             "FunAudioLLM/SenseVoiceSmall", SpeechEngineManager.PROTO_TRANSCRIBE),
         Provider("stepfun", "阶跃星辰", "https://api.stepfun.com/v1",
