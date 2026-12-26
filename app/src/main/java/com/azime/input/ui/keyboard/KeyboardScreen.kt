@@ -3356,6 +3356,9 @@ private fun RowScope.KeyboardKey(key: Key, state: KeyboardUiState, onAction: (Ke
                 // 之前 trim 掉后"文本只能居中"（用户反馈）
                 custom.isNotBlank() -> custom
                 custom.isNotEmpty() -> ""   // 只打了空格 → 走图标
+                // 2026-12-26：布局显式把空格键图标设成麦克风（平板九宫格）→ 只显示图标，
+                // 不再被方案名覆盖（用户要求该键看得出是「语音」）
+                key.icon == "voice" -> ""
                 state.schemaName.isNotBlank() ->
                     // 轮19.7：remember 住（RimeManager 内部也有缓存）——原来每次重组都查一次名称
                     remember(state.schemaName) {

@@ -378,19 +378,20 @@ object KeyboardPages {
     )
 
     /**
-     * 2026-12-24：**平板九宫格（左右分区）** —— 对齐参考图（百度/搜狗平板分体布局）：
-     * · 最左窄符号列：`¹ / 。 / ？ / ⌫`（小字、窄键）
-     * · 左 4×4 数字区：1 2 3 + ／ 4 5 6 − ／ 7 8 9 × ／ 符 0 . /（直接上屏，不吃拼音）
+     * 2026-12-26：**平板九宫格 v2** —— 对齐参考图（搜狗/百度平板分体布局）的**最右功能列**：
+     * · 最左窄标点列：`， / 。 / ？ / ！`（与参考图左列一致，原 `¹`/`⌫` 占位已撤）
+     * · 左 4×4 数字区：1 2 3 + ／ 4 5 6 − ／ 7 8 9 × ／ ！0 . /
      * · 中间大空隙（分体式双手握持，视觉分区）
-     * · 右 3×3 字母九宫格：@ ABC DEF ／ GHI JKL MNO ／ PQRS TUV WXYZ（走九宫格拼音）
-     * · 右底行：空格 / 中英 / 搜索(⏎)
-     * 横竖屏同一套；键间插入 0.10 spacer + 行距 +6dp，呈现参考图的「稀疏按键」。
+     * · 右 3×3 字母九宫格：@ ABC DEF ／ GHI JKL MNO ／ PQRS TUV WXYZ
+     * · **最右功能列**：`⌫ 退格 / 清空 / 换行`（参考图同位置 ✓ 用户反馈「没有退格键」⇒ 加宽提到右上角 ✓）
+     * · 右底行：空格（**键面 = 麦克风图标，长按说话** ✓）/ 中英 / 搜索(⏎)
+     * 行宽 1~3 = 11.40（含新功能列），行4 同步 11.40 ⇒ 四行单位键宽一致、上下对齐。
      */
     val tablet9: KeyboardLayout = KeyboardLayout(
         name = "tablet9",
         rows = listOf(
             row(
-                Key("¹", code = "¹", width = 0.70f, type = KeyType.FUNCTION),
+                Key("，", code = "，", width = 0.70f, type = KeyType.FUNCTION, longClick = "！"),
                 spacerKey(0.07f),
                 Key("1", code = "1", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
                 spacerKey(0.07f),
@@ -405,6 +406,10 @@ object KeyboardPages {
                 Key("ABC", code = "2", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "2", longPressBuiltin = false),
                 spacerKey(0.07f),
                 Key("DEF", code = "3", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "3", longPressBuiltin = false),
+                // 2026-12-26：**退格键提到最右列顶端**（对齐参考图；用户反馈「没有退格键」）
+                spacerKey(0.07f),
+                Key("⌫", code = "backspace", width = 1.33f, type = KeyType.DELETE, icon = "backspace",
+                    swipeUp = KeyActions.BS_UP, swipeDown = KeyActions.BS_DOWN, swipeLeft = KeyActions.BS_LEFT),
             ),
             row(
                 Key("。", code = "。", width = 0.70f, type = KeyType.FUNCTION),
@@ -422,6 +427,9 @@ object KeyboardPages {
                 Key("JKL", code = "5", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "5", longPressBuiltin = false),
                 spacerKey(0.07f),
                 Key("MNO", code = "6", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "6", longPressBuiltin = false),
+                // 2026-12-26：右列中段 = 清空（对齐参考图「重输」，清空输入框全部文本）
+                spacerKey(0.07f),
+                Key("清空", code = "delete_all", width = 1.33f, type = KeyType.FUNCTION),
             ),
             row(
                 Key("？", code = "？", width = 0.70f, type = KeyType.FUNCTION),
@@ -439,9 +447,12 @@ object KeyboardPages {
                 Key("TUV", code = "8", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "8", longPressBuiltin = false),
                 spacerKey(0.07f),
                 Key("WXYZ", code = "9", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "9", longPressBuiltin = false),
+                // 2026-12-26：右列下段 = 换行（对齐参考图）
+                spacerKey(0.07f),
+                Key("换行", code = "newline", width = 1.33f, type = KeyType.FUNCTION),
             ),
             row(
-                Key("⌫", code = "backspace", width = 0.70f, type = KeyType.DELETE, icon = "backspace"),
+                Key("！", code = "！", width = 0.70f, type = KeyType.FUNCTION),
                 spacerKey(0.07f),
                 Key("符", code = "symgrid", width = 1.09f, type = KeyType.FUNCTION, icon = "symbols"),
                 spacerKey(0.07f),
@@ -451,12 +462,13 @@ object KeyboardPages {
                 spacerKey(0.07f),
                 Key("/", code = "/", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
                 spacerKey(0.53f),
-                Key("", code = "space", width = 1.74f, type = KeyType.SPACE, icon = "space",
+                // 2026-12-26：键面 = **麦克风图标**（长按说话 / 短按空格），对齐参考图底部宽键
+                Key("", code = "space", width = 2.57f, type = KeyType.SPACE, icon = "voice",
                     swipeUp = KeyActions.SPACE_LONG, longPressBuiltin = false),
                 spacerKey(0.07f),
                 Key("中英", code = "toggle_ascii", width = 0.90f, type = KeyType.FUNCTION, longPressBuiltin = false),
                 spacerKey(0.07f),
-                Key("⏎", code = "enter", width = 1.35f, type = KeyType.ENTER, icon = "enter",
+                Key("⏎", code = "enter", width = 1.85f, type = KeyType.ENTER, icon = "enter",
                     longClick = KeyActions.ENTER_LONG),
             ),
         ),
