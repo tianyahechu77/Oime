@@ -862,8 +862,9 @@ object KeyboardManager {
     /** 工具栏两侧空间有限：最多可选 6 个（每侧 3 个）。 */
     const val MAX_TOOLBAR_TOOLS = 6
 
-    /** 轮19.11：默认**不显示任何工具**（工具栏只有 ○ 圆环），由用户自行定制。 */
-    private val defaultToolbarItems = emptyList<String>()
+    /** 2026-12-26：默认显示「中英」「收起」两项（用户要求），且这两项固定靠工具栏右侧；
+     *  其余工具仍由用户在「定制工具栏」里自行勾选/取消 ✓（可手动关闭） */
+    private val defaultToolbarItems = listOf("ascii", "hide")
 
     /** 旧版默认集（用于识别「没定制过」的旧存档 → 视为空）。 */
     private const val LEGACY_DEFAULT_TOOLBAR = "clipboard,schema,numpad,emoji,symbols"

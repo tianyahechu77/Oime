@@ -190,11 +190,13 @@ object KeyboardPages {
                 backspace(width = 1.5f),
             ),
             row(
-                pageKey("123", width = 1.7f), // 轮19.65：不用图标，键面直接显示 "123" / "？#！"
+                pageKey("123", width = 1.5f), // 轮19.65：不用图标，键面直接显示 "123" / "？#！"
                 charKey(","),
-                // 轮19.29：空格默认宽度 4.3 → **4.5**，回车 2.0 → **1.8**（Σ 仍为 10.0，列仍对齐）
-                space(width = 4.5f),
+                // 2026-12-26：底行加「中英」键（用户反馈：全键盘里没有切回中文的入口）
+                // 宽度重新配平：1.5 + 1 + 3.5 + 1 + 1.2 + 1.8 = 10.0（列仍对齐）
+                space(width = 3.5f),
                 charKey("."),
+                Key("中英", code = "toggle_ascii", width = 1.2f, type = KeyType.FUNCTION, longPressBuiltin = false),
                 enter(width = 1.8f),
             ),
         ),
@@ -304,7 +306,7 @@ object KeyboardPages {
             row(
                 Key("滑键", code = "slider", width = T9_SIDE_W, type = KeyType.FUNCTION),
                 charKey("4", width = T9_MID_W), charKey("5", width = T9_MID_W), charKey("6", width = T9_MID_W),
-                Key("符号", code = "symgrid", width = T9_SIDE_W, type = KeyType.FUNCTION, icon = "symbols"),
+                Key("符号", code = "symgrid", width = T9_SIDE_W, type = KeyType.FUNCTION),
             ),
             row(
                 Key("滑键", code = "slider", width = T9_SIDE_W, type = KeyType.FUNCTION),
@@ -348,7 +350,7 @@ object KeyboardPages {
                 Key("GHI", code = "4", width = T9_MID_W, type = KeyType.CHARACTER, swipeUp = "4"),
                 Key("JKL", code = "5", width = T9_MID_W, type = KeyType.CHARACTER, swipeUp = "5"),
                 Key("MNO", code = "6", width = T9_MID_W, type = KeyType.CHARACTER, swipeUp = "6"),
-                Key("符号", code = "symgrid", width = T9_SIDE_W, type = KeyType.FUNCTION, icon = "symbols"),
+                Key("符号", code = "symgrid", width = T9_SIDE_W, type = KeyType.FUNCTION),
             ),
             row(
                 Key("滑键", code = "slider", width = T9_SIDE_W, type = KeyType.FUNCTION),
@@ -391,8 +393,6 @@ object KeyboardPages {
         name = "tablet9",
         rows = listOf(
             row(
-                Key("，", code = "，", width = 0.70f, type = KeyType.FUNCTION, longClick = "！"),
-                spacerKey(0.07f),
                 Key("1", code = "1", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
                 spacerKey(0.07f),
                 Key("2", code = "2", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
@@ -400,6 +400,9 @@ object KeyboardPages {
                 Key("3", code = "3", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
                 spacerKey(0.07f),
                 Key("＋", code = "+", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                // 2026-12-26：常用符号列由「数字键盘左边」移到「数字键盘右边」（用户要求）
+                spacerKey(0.07f),
+                Key("，", code = "，", width = 0.70f, type = KeyType.FUNCTION, longClick = "！"),
                 spacerKey(0.53f),
                 Key("@", code = "@", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "1"),
                 spacerKey(0.07f),
@@ -412,8 +415,6 @@ object KeyboardPages {
                     swipeUp = KeyActions.BS_UP, swipeDown = KeyActions.BS_DOWN, swipeLeft = KeyActions.BS_LEFT),
             ),
             row(
-                Key("。", code = "。", width = 0.70f, type = KeyType.FUNCTION),
-                spacerKey(0.07f),
                 Key("4", code = "4", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
                 spacerKey(0.07f),
                 Key("5", code = "5", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
@@ -421,6 +422,8 @@ object KeyboardPages {
                 Key("6", code = "6", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
                 spacerKey(0.07f),
                 Key("−", code = "−", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key("。", code = "。", width = 0.70f, type = KeyType.FUNCTION),
                 spacerKey(0.53f),
                 Key("GHI", code = "4", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "4", longPressBuiltin = false),
                 spacerKey(0.07f),
@@ -432,8 +435,6 @@ object KeyboardPages {
                 Key("清空", code = "delete_all", width = 1.33f, type = KeyType.FUNCTION),
             ),
             row(
-                Key("？", code = "？", width = 0.70f, type = KeyType.FUNCTION),
-                spacerKey(0.07f),
                 Key("7", code = "7", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
                 spacerKey(0.07f),
                 Key("8", code = "8", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
@@ -441,6 +442,8 @@ object KeyboardPages {
                 Key("9", code = "9", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
                 spacerKey(0.07f),
                 Key("×", code = "×", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key("？", code = "？", width = 0.70f, type = KeyType.FUNCTION),
                 spacerKey(0.53f),
                 Key("PQRS", code = "7", width = 1.33f, type = KeyType.CHARACTER, swipeUp = "7", longPressBuiltin = false),
                 spacerKey(0.07f),
@@ -452,15 +455,16 @@ object KeyboardPages {
                 Key("换行", code = "newline", width = 1.33f, type = KeyType.FUNCTION),
             ),
             row(
-                Key("！", code = "！", width = 0.70f, type = KeyType.FUNCTION),
-                spacerKey(0.07f),
-                Key("符", code = "symgrid", width = 1.09f, type = KeyType.FUNCTION, icon = "symbols"),
+                // 2026-12-26：符号键改**文字**（用户反馈图标看不懂）
+                Key("符号", code = "symgrid", width = 1.09f, type = KeyType.FUNCTION),
                 spacerKey(0.07f),
                 Key("0", code = "0", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
                 spacerKey(0.07f),
                 Key(".", code = ".", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
                 spacerKey(0.07f),
                 Key("/", code = "/", width = 1.09f, type = KeyType.FUNCTION, longPressBuiltin = false, bigText = true),
+                spacerKey(0.07f),
+                Key("！", code = "！", width = 0.70f, type = KeyType.FUNCTION),
                 spacerKey(0.53f),
                 // 2026-12-26：键面 = **麦克风图标**（长按说话 / 短按空格），对齐参考图底部宽键
                 Key("", code = "space", width = 2.57f, type = KeyType.SPACE, icon = "voice",

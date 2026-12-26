@@ -1497,10 +1497,13 @@ private fun ToolbarRow(
             val items = KeyboardManager.toolbarItems()
             // 轮19.209："ai" 由 AiToolbarKey 专用渲染（文字键+菜单）⇒ 从通用图标渲染中剔除，
             // 否则会出现 ✦ 图标 + 「AI」文字键**双重显示**（用户反馈）。
-            val leftItems = items.take((items.size + 1) / 2).filter { it != "ai" }
-            val rightItems = items.drop((items.size + 1) / 2).filter { it != "ai" }
+            // 2026-12-26：**末尾 2 项固定靠右**（用户要求「收起 / 中英」显示在最右边），
+            // 其余工具留在左侧；不再按「前后各一半」平分
+            val rightCount = minOf(2, items.size)
+            val leftItems = items.dropLast(rightCount).filter { it != "ai" }
+            val rightItems = items.takeLast(rightCount).filter { it != "ai" }
             val aiIdx = items.indexOf("ai")
-            val aiOnLeft = aiIdx >= 0 && aiIdx < (items.size + 1) / 2
+            val aiOnLeft = aiIdx >= 0 && aiIdx < items.size - rightCount
 
             Row(
                 modifier = Modifier
@@ -1906,33 +1909,16 @@ private fun ToolbarRow(
                     if (aiIdx >= 0 && aiOnLeft) AiToolbarKey(c, onAction)
                 }
 
-                // 右侧工具（剩余空间内居中；右侧紧跟「收起键盘」）
+                // 右侧工具（2026-12-26：**靠右对齐**，用户要求「收起 / 中英」显示在最右边）
                 Row(
-                    modifier = Modifier.weight(1f).toolbarSwipeCursor { onAction(KeyAction.Joystick(it)) },
-                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.weight(1f).toolbarSwipeCursor { onAction(KeyAction.Joystick(it)) }
+                        .padding(end = 10.dp),
+                    horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     rightItems.forEach { id -> toolbarToolItem(id, state, onAction, c) { showSchemaMenu = true } }
                     // 轮19.209：AI 键放右侧（定制时勾在后半区）✓
                     if (aiIdx >= 0 && !aiOnLeft) AiToolbarKey(c, onAction)
-                }
-                // 2026-12-24：收起键盘 —— 固定在工具栏最右上角（用户要求）
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clickable {
-                            com.azime.input.core.haptic.HapticsManager.press()
-                            onAction(KeyAction.HideKeyboard)
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        com.azime.input.ui.icons.OimeIcons.byName("hide")
-                            ?: com.azime.input.ui.icons.OimeIcons.back,
-                        contentDescription = "收起键盘",
-                        tint = c.text,
-                        modifier = Modifier.size(22.dp),
-                    )
                 }
             }
         }
@@ -3356,15 +3342,9 @@ private fun RowScope.KeyboardKey(key: Key, state: KeyboardUiState, onAction: (Ke
                 // 之前 trim 掉后"文本只能居中"（用户反馈）
                 custom.isNotBlank() -> custom
                 custom.isNotEmpty() -> ""   // 只打了空格 → 走图标
-                // 2026-12-26：布局显式把空格键图标设成麦克风（平板九宫格）→ 只显示图标，
-                // 不再被方案名覆盖（用户要求该键看得出是「语音」）
-                key.icon == "voice" -> ""
-                state.schemaName.isNotBlank() ->
-                    // 轮19.7：remember 住（RimeManager 内部也有缓存）——原来每次重组都查一次名称
-                    remember(state.schemaName) {
-                        com.azime.input.core.rime.RimeManager.schemaDisplayName(state.schemaName)
-                    }
-                else -> ""                  // 无方案 → 走图标
+                // 2026-12-26：空格键**不再显示输入方案名**（用户反馈 26 键上显示「九宫格拼音」
+                //   看不懂）→ 统一走键面图标：26 键 = 空格横条、平板九宫格 = 麦克风
+                else -> ""
             }
         }
         key.type != KeyType.CHARACTER -> key.label
@@ -3795,13 +3775,12 @@ private fun RowScope.KeyboardKey(key: Key, state: KeyboardUiState, onAction: (Ke
             (key.code == "symbols" || key.code == "numpad" || key.code == "symgrid")
         val goesNumpad = pageJumpKey && key.code != "symgrid" &&
             KeyboardManager.preferredPage() == "numpad"
-        val goesSymbols = pageJumpKey && KeyboardManager.preferredPage() == "symbols"
+        val goesSymbols = pageJumpKey && key.code != "symgrid" &&
+            KeyboardManager.preferredPage() == "symbols"
         val symbolsKeyGoesNumpad = goesNumpad
         val iconName = when {
-            // 轮19.158 续6：**symgrid 键恒定符号图标** ✓ —— 不依赖布局里的 icon 字段 ✓
-            // （用户自定义布局往往没写 icon ✗ 于是显示"符号"文字 ✗ 要求"写入全部相关信息" ✓）
-            key.code == "symgrid" -> "symbols"
-            goesSymbols -> "symbols"   // 偏好=符号页 ⇒ 页键也显示符号图标 ✓（三主键盘统一 ✓）
+            // 2026-12-26：页键（符号/数字入口）**不再显示图标**，统一显示文字 —— 用户反馈图标看不懂
+            goesSymbols -> null
             else -> key.icon
         }
         val labelText = when {
